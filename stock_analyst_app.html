@@ -1,0 +1,230 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .app { padding: 1.5rem 0; max-width: 680px; }
+  .header { text-align: center; margin-bottom: 2rem; }
+  .header-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--color-background-secondary); border: 0.5px solid var(--color-border-secondary); border-radius: 20px; padding: 4px 14px; font-size: 12px; color: var(--color-text-secondary); margin-bottom: 1rem; }
+  .clock-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  h1 { font-size: 22px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 6px; }
+  .subtitle { font-size: 14px; color: var(--color-text-secondary); }
+  .input-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 1.5rem; }
+  .input-row { display: flex; gap: 10px; align-items: flex-end; }
+  .input-group { flex: 1; }
+  .input-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 6px; display: block; }
+  .ticker-input { width: 100%; font-size: 18px; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; padding: 10px 14px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-secondary); color: var(--color-text-primary); font-family: var(--font-mono); }
+  .ticker-input:focus { outline: none; border-color: var(--color-border-primary); }
+  .analyze-btn { padding: 10px 20px; background: var(--color-text-primary); color: var(--color-background-primary); border: none; border-radius: var(--border-radius-md); font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap; transition: opacity 0.2s; }
+  .analyze-btn:hover { opacity: 0.85; }
+  .analyze-btn:active { transform: scale(0.98); }
+  .quick-tickers { margin-top: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .quick-label { font-size: 12px; color: var(--color-text-secondary); }
+  .ticker-chip { padding: 3px 10px; border: 0.5px solid var(--color-border-secondary); border-radius: 20px; font-size: 12px; font-family: var(--font-mono); color: var(--color-text-secondary); cursor: pointer; background: transparent; transition: all 0.15s; }
+  .ticker-chip:hover { background: var(--color-background-secondary); color: var(--color-text-primary); border-color: var(--color-border-primary); }
+  .dimensions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 1.5rem; }
+  .dim-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 10px 12px; display: flex; align-items: flex-start; gap: 8px; }
+  .dim-icon { font-size: 16px; color: var(--color-text-secondary); margin-top: 1px; flex-shrink: 0; }
+  .dim-content {}
+  .dim-name { font-size: 12px; font-weight: 500; color: var(--color-text-primary); line-height: 1.3; }
+  .dim-desc { font-size: 11px; color: var(--color-text-secondary); line-height: 1.4; margin-top: 2px; }
+  .time-indicator { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px 16px; display: flex; align-items: center; gap: 12px; margin-bottom: 1.5rem; border: 0.5px solid var(--color-border-tertiary); }
+  .clock-display { font-family: var(--font-mono); font-size: 28px; font-weight: 500; color: var(--color-text-primary); }
+  .time-info { flex: 1; }
+  .time-label { font-size: 12px; color: var(--color-text-secondary); }
+  .time-status { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-top: 2px; }
+  .status-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 500; }
+  .status-ready { background: #dcfce7; color: #166534; }
+  .status-waiting { background: var(--color-background-secondary); color: var(--color-text-secondary); border: 0.5px solid var(--color-border-tertiary); }
+  .section-title { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 10px; letter-spacing: 0.03em; }
+</style>
+
+<div class="app">
+  <h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden">ระบบวิเคราะห์หุ้นเชิงลึก 12 มิติ พร้อมใช้งานเวลา 21:30</h2>
+
+  <div class="header">
+    <div class="header-badge">
+      <div class="clock-dot"></div>
+      Global Institutional Analysis System
+    </div>
+    <h1>Stock Deep Analysis</h1>
+    <p class="subtitle">วิเคราะห์เชิงลึก 12 มิติ · ช่วยตัดสินใจก่อนเข้าซื้อจริง</p>
+  </div>
+
+  <div class="time-indicator">
+    <div class="clock-display" id="live-clock">--:--:--</div>
+    <div class="time-info">
+      <div class="time-label">เวลาเปิดใช้งานแนะนำ</div>
+      <div class="time-status" id="time-status">กำลังตรวจสอบเวลา...</div>
+    </div>
+    <div class="status-badge" id="status-badge">⏳</div>
+  </div>
+
+  <div class="input-card">
+    <div class="input-row">
+      <div class="input-group">
+        <span class="input-label">ใส่ชื่อหุ้น (Ticker Symbol)</span>
+        <input class="ticker-input" id="ticker-input" type="text" placeholder="เช่น NVDA, AAPL, TSLA" maxlength="10" autocomplete="off" />
+      </div>
+      <button class="analyze-btn" id="analyze-btn" onclick="runAnalysis()">
+        <i class="ti ti-chart-line" aria-hidden="true"></i>
+        วิเคราะห์เลย ↗
+      </button>
+    </div>
+    <div class="quick-tickers">
+      <span class="quick-label">ยอดนิยม:</span>
+      <button class="ticker-chip" onclick="setTicker('NVDA')">NVDA</button>
+      <button class="ticker-chip" onclick="setTicker('AAPL')">AAPL</button>
+      <button class="ticker-chip" onclick="setTicker('TSLA')">TSLA</button>
+      <button class="ticker-chip" onclick="setTicker('MSFT')">MSFT</button>
+      <button class="ticker-chip" onclick="setTicker('AMZN')">AMZN</button>
+      <button class="ticker-chip" onclick="setTicker('META')">META</button>
+      <button class="ticker-chip" onclick="setTicker('GOOGL')">GOOGL</button>
+    </div>
+  </div>
+
+  <div class="section-title">ครอบคลุม 12 มิติการวิเคราะห์</div>
+  <div class="dimensions-grid">
+    <div class="dim-card">
+      <i class="ti ti-clock" aria-hidden="true" class="dim-icon" style="font-size:16px;color:var(--color-text-secondary);margin-top:1px;flex-shrink:0"></i>
+      <div class="dim-content">
+        <div class="dim-name">Market Timing</div>
+        <div class="dim-desc">จังหวะตลาด & session</div>
+      </div>
+    </div>
+    <div class="dim-card">
+      <i class="ti ti-news" aria-hidden="true" style="font-size:16px;color:var(--color-text-secondary);margin-top:1px;flex-shrink:0"></i>
+      <div class="dim-content">
+        <div class="dim-name">News & Catalyst</div>
+        <div class="dim-desc">ข่าว & ปัจจัยกระตุ้น</div>
+      </div>
+    </div>
+    <div class="dim-card">
+      <i class="ti ti-file-text" aria-hidden="true" style="font-size:16px;color:var(--color-text-secondary);margin-top:1px;flex-shrink:0"></i>
+      <div class="dim-content">
+        <div class="dim-name">SEC Filings</div>
+        <div class="dim-desc">เอกสารทางการ & insider</div>
+      </div>
+    </div>
+    <div class="dim-card">
+      <i class="ti ti-chart-candle" aria-hidden="true" style="font-size:16px;color:var(--color-text-secondary);margin-top:1px;flex-shrink:0"></i>
+      <div class="dim-content">
+        <div class="dim-name">Price Action</div>
+        <div class="dim-desc">Price & Volume analysis</div>
+      </div>
+    </div>
+    <div class="dim-card">
+      <i class="ti ti-target" aria-hidden="true" style="font-size:16px;color:var(--color-text-secondary);margin-top:1px;flex-shrink:0"></i>
+      <div class="dim-content">
+        <div class="dim-name">Technical Entry</div>
+        <div class="dim-desc">แผนจุดเข้าเทคนิคัล</div>
+      </div>
+    </div>
+    <div class="dim-card">
+      <i class="ti ti-scale" aria-hidden="true" style="font-size:16px;color:var(--color-text-secondary);margin-top:1px;flex-shrink:0"></i>
+      <div class="dim-content">
+        <div class="dim-name">Risk / Reward</div>
+        <div class="dim-desc">อัตราส่วนความเสี่ยง</div>
+      </div>
+    </div>
+    <div class="dim-card">
+      <i class="ti ti-building-bank" aria-hidden="true" style="font-size:16px;color:var(--color-text-secondary);margin-top:1px;flex-shrink:0"></i>
+      <div class="dim-content">
+        <div class="dim-name">Fundamentals</div>
+        <div class="dim-desc">พื้นฐาน & มูลค่า</div>
+      </div>
+    </div>
+    <div class="dim-card">
+      <i class="ti ti-users" aria-hidden="true" style="font-size:16px;color:var(--color-text-secondary);margin-top:1px;flex-shrink:0"></i>
+      <div class="dim-content">
+        <div class="dim-name">Peers & Theme</div>
+        <div class="dim-desc">เปรียบกลุ่ม & theme</div>
+      </div>
+    </div>
+    <div class="dim-card">
+      <i class="ti ti-mood-happy" aria-hidden="true" style="font-size:16px;color:var(--color-text-secondary);margin-top:1px;flex-shrink:0"></i>
+      <div class="dim-content">
+        <div class="dim-name">Sentiment & Options</div>
+        <div class="dim-desc">อารมณ์ตลาด & options flow</div>
+      </div>
+    </div>
+    <div class="dim-card">
+      <i class="ti ti-analyze" aria-hidden="true" style="font-size:16px;color:var(--color-text-secondary);margin-top:1px;flex-shrink:0"></i>
+      <div class="dim-content">
+        <div class="dim-name">Scenario Analysis</div>
+        <div class="dim-desc">Bull / Base / Bear case</div>
+      </div>
+    </div>
+    <div class="dim-card">
+      <i class="ti ti-percentage" aria-hidden="true" style="font-size:16px;color:var(--color-text-secondary);margin-top:1px;flex-shrink:0"></i>
+      <div class="dim-content">
+        <div class="dim-name">Position Sizing</div>
+        <div class="dim-desc">ขนาด port & Kelly</div>
+      </div>
+    </div>
+    <div class="dim-card">
+      <i class="ti ti-gavel" aria-hidden="true" style="font-size:16px;color:var(--color-text-secondary);margin-top:1px;flex-shrink:0"></i>
+      <div class="dim-content">
+        <div class="dim-name">Final Decision</div>
+        <div class="dim-desc">คำตัดสินใจสุดท้าย</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('live-clock').textContent = h+':'+m+':'+s;
+  
+  const hour = now.getHours();
+  const min = now.getMinutes();
+  const totalMin = hour * 60 + min;
+  const target = 21 * 60 + 30;
+  const statusEl = document.getElementById('time-status');
+  const badgeEl = document.getElementById('status-badge');
+  
+  if (totalMin >= target && totalMin < target + 60) {
+    statusEl.textContent = 'เวลาวิเคราะห์หุ้น — พร้อมใช้งาน!';
+    badgeEl.textContent = '✅ พร้อม';
+    badgeEl.className = 'status-badge status-ready';
+  } else if (totalMin < target) {
+    const diff = target - totalMin;
+    const dh = Math.floor(diff/60);
+    const dm = diff % 60;
+    const remaining = dh > 0 ? dh+'ชม. '+dm+'น.' : dm+'น.';
+    statusEl.textContent = 'อีก '+remaining+' ถึงเวลาวิเคราะห์';
+    badgeEl.textContent = '⏳ รอ';
+    badgeEl.className = 'status-badge status-waiting';
+  } else {
+    statusEl.textContent = 'ใช้งานได้ทุกเวลา — วิเคราะห์ได้เลย';
+    badgeEl.textContent = '✅ พร้อม';
+    badgeEl.className = 'status-badge status-ready';
+  }
+}
+
+function setTicker(t) {
+  document.getElementById('ticker-input').value = t;
+  document.getElementById('ticker-input').focus();
+}
+
+function runAnalysis() {
+  const ticker = document.getElementById('ticker-input').value.trim().toUpperCase();
+  if (!ticker) {
+    document.getElementById('ticker-input').focus();
+    return;
+  }
+  const prompt = `วิเคราะห์หุ้น ${ticker} แบบ Global Institutional Equity Analyst + Event-Driven Trader + SEC Forensic Analyst + Technical Strategist + Valuation Analyst + Risk Manager ครบ 12 มิติ ได้แก่ (1) Market Timing (2) News & Catalyst (3) SEC Filings & Insider (4) Price Action & Volume (5) Technical Entry Plan (6) Risk/Reward (7) Fundamentals & Valuation (8) Peers & Theme (9) Sentiment & Options Flow (10) Scenario Analysis — Bull/Base/Bear (11) Position Sizing (12) Final Decision พร้อมสรุปเป็นตาราง 5 ชุด และสรุปคำตัดสินใจสุดท้ายพร้อมเหตุผล เพื่อช่วยประกอบการตัดสินใจก่อนเข้าซื้อจริง`;
+  sendPrompt(prompt);
+}
+
+document.getElementById('ticker-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') runAnalysis();
+});
+
+updateClock();
+setInterval(updateClock, 1000);
+</script>
